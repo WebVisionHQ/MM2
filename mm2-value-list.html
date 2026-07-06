@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MM2 Value List — Murder Mystery 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0c0912;
+  --panel:#161022;
+  --panel2:#1e162e;
+  --edge:#2c2142;
+  --text:#e9e2f5;
+  --dim:#9a8fb5;
+  --blood:#e23b3b;
+  --gold:#ffc94d;
+  --violet:#9a62fd;
+
+  --c-chroma:#ff5ec4;
+  --c-ancient:#ff7a2f;
+  --c-unique:#f5f0ff;
+  --c-godly:#e23b3b;
+  --c-vintage:#3fd8c7;
+  --c-legendary:#ffb020;
+  --c-pet:#5fd964;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scrollbar-color:#3a2b58 var(--ink)}
+body{
+  background:var(--ink);
+  color:var(--text);
+  font-family:'Nunito',sans-serif;
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(154,98,253,.13), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 90% 100%, rgba(226,59,59,.07), transparent 60%);
+  background-attachment:fixed;
+}
+
+/* ---------- header ---------- */
+header{
+  text-align:center;
+  padding:44px 16px 10px;
+  position:relative;
+}
+h1{
+  font-family:'Bungee',cursive;
+  font-size:clamp(30px,6vw,56px);
+  line-height:1;
+  letter-spacing:1px;
+  color:#fff;
+  text-shadow:0 4px 0 rgba(0,0,0,.55), 0 0 34px rgba(226,59,59,.45);
+}
+h1 .red{color:var(--blood)}
+.tagline{color:var(--dim);margin-top:10px;font-weight:600;font-size:14px}
+.tagline b{color:var(--gold)}
+.slash{
+  width:min(520px,80%);
+  height:26px;
+  margin:14px auto 0;
+  position:relative;
+}
+.slash::before{
+  content:"";
+  position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,var(--blood) 20%,#ff8a5c 50%,var(--blood) 80%,transparent);
+  clip-path:polygon(0 60%, 6% 40%, 18% 62%, 30% 34%, 43% 58%, 55% 30%, 68% 60%, 80% 38%, 92% 58%, 100% 44%, 100% 66%, 92% 78%, 80% 58%, 68% 80%, 55% 50%, 43% 78%, 30% 54%, 18% 82%, 6% 60%, 0 80%);
+  filter:drop-shadow(0 0 10px rgba(226,59,59,.6));
+}
+
+/* ---------- mode toggle ---------- */
+.modes{display:flex;justify-content:center;gap:10px;margin:22px auto 0}
+.mode-btn{
+  font-family:'Bungee',cursive;font-size:13px;letter-spacing:.5px;
+  background:var(--panel);border:2px solid var(--edge);color:var(--dim);
+  padding:11px 20px;border-radius:12px;cursor:pointer;transition:.18s;
+}
+.mode-btn:hover{color:#fff;border-color:var(--violet)}
+.mode-btn.on{background:linear-gradient(135deg,#2b1a3f,#3a1d34);color:#fff;border-color:var(--blood);box-shadow:0 0 18px rgba(226,59,59,.3)}
+
+/* ---------- controls ---------- */
+.wrap{max-width:1240px;margin:0 auto;padding:18px 16px 80px}
+.controls{
+  position:sticky;top:0;z-index:40;
+  background:rgba(12,9,18,.92);backdrop-filter:blur(10px);
+  border:1px solid var(--edge);border-radius:16px;
+  padding:14px;margin-bottom:20px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.row1{display:flex;gap:10px;flex-wrap:wrap}
+.search{
+  flex:1;min-width:220px;
+  background:var(--panel2);border:2px solid var(--edge);border-radius:10px;
+  color:#fff;font:700 15px 'Nunito';padding:11px 14px;outline:none;transition:.15s;
+}
+.search:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(154,98,253,.18)}
+.search::placeholder{color:#6d6288}
+select.sort{
+  background:var(--panel2);border:2px solid var(--edge);border-radius:10px;
+  color:var(--text);font:700 14px 'Nunito';padding:10px 12px;cursor:pointer;outline:none;
+}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  border:2px solid var(--edge);background:var(--panel);color:var(--dim);
+  border-radius:999px;padding:7px 15px;font:800 12.5px 'Nunito';
+  cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.chip:hover{color:#fff}
+.chip.on{color:#0c0912;border-color:transparent;background:var(--chip,#fff)}
+.chip .ct{opacity:.75;font-weight:700;margin-left:4px}
+.meta-line{color:var(--dim);font-size:12.5px;font-weight:600}
+.meta-line a{color:var(--violet)}
+
+/* ---------- grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.card{
+  background:var(--panel);
+  border:1px solid var(--edge);
+  border-top:3px solid var(--tier,#555);
+  border-radius:14px;
+  padding:14px 14px 12px;
+  display:flex;flex-direction:column;gap:8px;
+  transition:transform .15s, box-shadow .15s;
+  position:relative;overflow:hidden;
+}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,.5), 0 0 20px color-mix(in srgb, var(--tier) 25%, transparent)}
+.card.chroma{border-top:3px solid transparent}
+.card.chroma::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,#ff004c,#ff9d00,#ffee00,#26ff5c,#00cfff,#8a5bff,#ff004c);
+  background-size:300% 100%;
+  animation:chromaShift 3s linear infinite;
+}
+@keyframes chromaShift{to{background-position:300% 0}}
+.imgbox{
+  height:110px;border-radius:10px;
+  background:radial-gradient(ellipse at center, #241a3a 0%, #15102255 100%);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:1px solid #241a3a;
+}
+.imgbox img{max-width:92%;max-height:96%;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.fallback{
+  font-family:'Bungee';font-size:34px;color:var(--tier,#888);
+  text-shadow:0 0 18px color-mix(in srgb, var(--tier) 60%, transparent);
+}
+.iname{font-weight:800;font-size:15.5px;line-height:1.2;color:#fff;min-height:36px;display:flex;align-items:center}
+.badge{
+  align-self:flex-start;font:800 10.5px 'Nunito';letter-spacing:.8px;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px;color:#0c0912;background:var(--tier,#888);
+}
+.badge.chroma-b{background:linear-gradient(90deg,#ff5ec4,#8a5bff,#00cfff);color:#fff}
+.val{
+  font-family:'Bungee';font-size:20px;color:var(--gold);
+  text-shadow:0 0 14px rgba(255,201,77,.35);
+}
+.val.small{font-size:13px;line-height:1.3;padding-top:3px}
+.val .lbl{font-family:'Nunito';font-weight:700;font-size:11px;color:var(--dim);display:block;letter-spacing:1px;text-transform:uppercase}
+.stats{display:flex;gap:10px;font-size:11.5px;font-weight:700;color:var(--dim)}
+.stats b{color:var(--text)}
+.origin{font-size:11.5px;color:#7d7099;font-weight:600;border-top:1px dashed var(--edge);padding-top:7px;margin-top:auto}
+.addbtn{
+  margin-top:8px;display:none;gap:6px;
+}
+body.calcview .addbtn{display:flex}
+.addbtn button{
+  flex:1;font:800 11px 'Nunito';padding:7px 0;border-radius:8px;cursor:pointer;border:none;transition:.12s;
+}
+.addbtn .a1{background:#243a5e;color:#9fc4ff}.addbtn .a1:hover{background:#2f4d7d}
+.addbtn .a2{background:#5e2434;color:#ff9fb4}.addbtn .a2:hover{background:#7d2f45}
+
+.empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:60px 0;font-weight:700}
+.empty span{font-family:'Bungee';display:block;font-size:22px;color:var(--blood);margin-bottom:8px}
+
+/* ---------- calculator (MM2 trade window) ---------- */
+#calc{display:none;margin-top:6px}
+body.calcview #calc{display:block}
+body.calcview #listTitleRow{display:none}
+.calc-head{text-align:center;margin-bottom:16px}
+.calc-head h2{
+  font-family:'Bungee',cursive;font-size:clamp(22px,4vw,34px);color:#fff;
+  text-shadow:0 3px 0 rgba(0,0,0,.55), 0 0 26px rgba(255,201,77,.35);
+}
+.calc-head h2 span{color:var(--gold)}
+.tradeui{
+  background:#2f2f2f;
+  border:1px solid #000;
+  border-radius:8px;
+  box-shadow:0 10px 34px rgba(0,0,0,.55);
+  padding:16px 16px 6px;
+  max-width:660px;margin:0 auto 16px;
+}
+.offer-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  margin:2px 2px 10px;
+}
+.offer-head .ot{
+  font:800 21px 'Nunito';color:#fff;letter-spacing:.3px;
+}
+.offer-head .tval{font-family:'Bungee';font-size:15px;color:var(--gold)}
+.slots{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px;
+}
+.slot{
+  aspect-ratio:.87;
+  background:#232323;
+  border:2px solid #0c0c0c;
+  border-radius:3px;
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  overflow:hidden;
+}
+.slot img{max-width:80%;max-height:58%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+.slot .sn{font:700 10px 'Nunito';color:#d8d8d8;text-align:center;line-height:1.15;padding:0 4px;max-height:23px;overflow:hidden}
+.slot .sv{font:800 10.5px 'Nunito';color:var(--gold)}
+.slot.filled{cursor:pointer;transition:border-color .12s}
+.slot.filled:hover{border-color:var(--blood)}
+.slot .rmx{position:absolute;top:2px;right:6px;color:#ff6b6b;font-weight:900;font-size:13px;opacity:0;transition:.12s}
+.slot.filled:hover .rmx{opacity:1}
+.slot .qty{
+  position:absolute;top:3px;left:6px;
+  font:800 12.5px 'Nunito';color:#fff;
+  text-shadow:0 2px 3px rgba(0,0,0,.8);
+}
+.slots.full-flash{animation:slotsFlash .3s}
+@keyframes slotsFlash{50%{filter:brightness(1.6)}}
+.calc-note{color:var(--dim);font-size:13px;font-weight:600;text-align:center;margin:0 auto 16px;max-width:660px}
+.calc-note b{color:var(--gold)}
+.verdict{
+  max-width:660px;margin:0 auto 30px;
+  margin-top:16px;text-align:center;border-radius:16px;padding:20px;
+  font-family:'Bungee';font-size:24px;letter-spacing:1px;
+  background:var(--panel);border:1px solid var(--edge);
+}
+.verdict.win{color:#5fd964;box-shadow:inset 0 0 40px rgba(95,217,100,.12)}
+.verdict.lose{color:#ff5c5c;box-shadow:inset 0 0 40px rgba(255,92,92,.12)}
+.verdict.fair{color:var(--gold);box-shadow:inset 0 0 40px rgba(255,201,77,.10)}
+.verdict small{display:block;font-family:'Nunito';font-weight:700;font-size:12.5px;color:var(--dim);margin-top:6px;letter-spacing:0}
+
+footer{text-align:center;color:#6d6288;font-size:12px;font-weight:600;padding:30px 16px 40px;line-height:1.7}
+footer a{color:var(--violet)}
+@media (prefers-reduced-motion: reduce){
+  .card.chroma::before{animation:none}
+  .card,.chip,.mode-btn{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>MM2 <span class="red">VALUE LIST</span></h1>
+  <div class="slash" aria-hidden="true"></div>
+  <p class="tagline">Every Chroma, Ancient, Unique, Godly, Vintage, Legendary &amp; Pet — values last updated <b>July 3rd, 2026</b></p>
+  <div class="modes">
+    <button class="mode-btn on" id="mList">📜 Value List</button>
+    <button class="mode-btn" id="mCalc">⚖️ Trade Calculator <span id="calcCount"></span></button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div id="listview">
+    <div id="browser">
+    <div class="controls">
+      <div class="row1">
+        <input class="search" id="q" type="text" placeholder="Search any item… (e.g. Gingerscope, Chroma Luger, Zombie Dog)">
+        <select class="sort" id="sortSel">
+          <option value="vd">Value: High → Low</option>
+          <option value="va">Value: Low → High</option>
+          <option value="dd">Demand: High → Low</option>
+          <option value="az">Name: A → Z</option>
+        </select>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="meta-line" id="countLine"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    </div>
+  </div>
+
+  <div id="calc">
+    <div class="calc-head">
+      <h2>⚖️ TRADE <span>CALCULATOR</span></h2>
+      <div class="slash" aria-hidden="true"></div>
+    </div>
+    <p class="calc-note">Tap the <b>+ Your side / + Their side</b> buttons on any item below to fill the slots — click a filled slot to remove it. <b>4 slots per side</b>, just like in-game. Priceless items (Nik's, Golds/Silvers) can't be added.</p>
+
+    <div class="tradeui">
+      <div class="offer-head"><span class="ot">YOUR OFFER</span><span class="tval" id="tot0">0</span></div>
+      <div class="slots" id="slots0"></div>
+      <div class="offer-head"><span class="ot">THEIR OFFER</span><span class="tval" id="tot1">0</span></div>
+      <div class="slots" id="slots1"></div>
+    </div>
+
+    <div class="verdict fair" id="verdict">ADD ITEMS TO COMPARE<small>Fair = totals within 10% of each other</small></div>
+
+    <div id="calcBrowserSlot"></div>
+  </div>
+
+</div>
+
+<footer>
+  Fan-made value list for Murder Mystery 2 · Values &amp; item art sourced from <a href="https://supremevalues.com/mm2/" target="_blank" rel="noopener">Supreme Values</a> (July 3rd, 2026)<br>
+  Values are trading points, NOT seers. Not affiliated with Nikilis or Supreme Values. Prices shift — always double-check before big trades.
+</footer>
+
+<script>
+/* ============ DATA ============
+   [name, imgFile, value(number|string), demand, rarity, origin]
+   value as string = relative / priceless / award */
+const IMG = "https://supremevalues.com/media/";
+
+const DATA = {
+chroma:{folder:"mm2chromas/",color:"var(--c-chroma)",label:"Chroma",items:[
+["C. Traveler's Gun","CTG",220000,9,10,"Hallows 2023 (Unboxed)"],
+["Chroma Evergun","CEvergun",76000,8,8,"Xmas 2023 (Gifting)"],
+["Chroma Evergreen","CEvergreen",60000,7,7,"Xmas 2023 (Unboxed)"],
+["Chroma Bauble","CBaub",36000,7,6,"Xmas 2024 (Gifting)"],
+["C. Vampire's Gun","CVG",29000,7,6,"Hallows 2024 (Unboxed)"],
+["C. Constellation","CConst",27000,7,6,"Xmas 2024 (Unboxed)"],
+["Chroma Alienbeam","CAB",24000,6,6,"Hallows 2025 (Unboxed)"],
+["Chroma Raygun","CRG",14500,6,5,"Hallows 2025 (Tier 25)"],
+["Chroma Sunrise","CSR",11500,6,5,"Summer 2025 (Unboxed)"],
+["C. Snowcannon","CCannon",8500,6,5,"Xmas 2025 (Tier 30)"],
+["Chroma Blizzard","CBZ",8000,5,5,"Xmas 2025 Item Pack"],
+["Chroma Sunset","CSS",6500,5,5,"Summer 2025 (Tier 25)"],
+["C. Heart Wand","CHW",4750,5,4,"Valentine 2026 (Unboxed)"],
+["C. Snow Dagger","CDagger",4500,5,5,"Xmas 2025 (Unboxed)"],
+["Chroma Snowstorm","CSnowstorm",4250,5,5,"Xmas 2025 Item Pack"],
+["Chroma Watergun","CWG",3400,5,5,"Summer 2024 (Unboxed)"],
+["Chroma Treat","CTreat",2600,5,4,"Valentine 2026 Item Pack"],
+["Chroma Sweet","CSweet",2300,5,4,"Valentine 2026 Item Pack"],
+["Chroma Ornament","COR",1800,5,4,"Xmas 2025 (Gifting)"],
+["C. Darkbringer","CDB",70,1,2,"Mystery Crate #2"],
+["C. Lightbringer","CLB",65,1,2,"Mystery Crate #2"],
+["Chroma Luger","CLuger",52,1,2,"Gun Box #1"],
+["C. Candleflame","CCF",42,1,2,"Hallows 2021 (Unboxed)"],
+["C. Elderwood Blade","CEB",42,1,2,"Hallows 2022 (Unboxed)"],
+["Chroma Laser","CLaser",42,1,2,"Gun Box #3"],
+["C. Swirly Gun","CSG",42,1,2,"Xmas 2021 (Unboxed)"],
+["C. Cookiecane","CCC",38,1,2,"Xmas 2022 (Unboxed)"],
+["Chroma Slasher","CSlasher",38,1,2,"Knife Box #4"],
+["C. Deathshard","CDS",35,1,2,"Knife Box #1"],
+["Chroma Fang","CFang",32,1,2,"Knife Box #2"],
+["Chroma Gemstone","CGem",32,1,2,"Mystery Crate #1"],
+["C. Gingerblade","CGB",32,1,2,"Xmas 2018 (Unboxed)"],
+["Chroma Heat","CHeat",32,1,2,"Rainbow Box"],
+["Chroma Seer","CSeer",32,1,2,"Season 1 Crafting"],
+["Chroma Shark","CShark",32,1,2,"Gun Box #2"],
+["Chroma Saw","CSaw",30,1,2,"Knife Box #3"],
+["Chroma Tides","CTides",30,1,2,"Knife Box #5"],
+["Chroma Boneblade","CBB",25,1,2,"Hallows 2018 (Unboxed)"],
+["Chroma Fire Bat","CBat",5,1,3,"Season 1 Pet Egg"],
+["Chroma Fire Bear","CBear",5,1,3,"Season 1 Pet Egg"],
+["C. Fire Bunny","CBunny",5,1,3,"Season 1 Pet Egg"],
+["Chroma Fire Cat","CCat",5,1,3,"Season 1 Pet Egg"],
+["Chroma Fire Dog","CDog",5,1,3,"Season 1 Pet Egg"],
+["Chroma Fire Fox","CFox",5,1,3,"Season 1 Pet Egg"],
+["Chroma Fire Pig","CPig",5,1,3,"Season 1 Pet Egg"]
+]},
+ancient:{folder:"mm2ancients/",color:"var(--c-ancient)",label:"Ancient",items:[
+["Nik's Scythe","Niks_Scythe","Priceless",11,11,"Gift From Nikilis (7 exist)"],
+["Gingerscope","Gingerscope",17750,6,4,"Xmas 2023 (Tier 20)"],
+["Traveler's Axe","Travelers_Axe",8400,6,5,"Hallows 2023 (Tier 30)"],
+["Celestial","Celestial",2000,5,4,"Xmas 2024 (Tier 20)"],
+["Vampire's Axe","Vampires_Axe",1225,5,4,"Hallows 2024 (Tier 20)"],
+["Harvester","Harvester",250,3,2,"Hallows 2021 (Tier 30)"],
+["Icepiercer","Icepiercer",160,3,2,"Xmas 2022 (Tier 20)"],
+["Icebreaker","Icebreaker",68,1,2,"Xmas 2020 (Tier 20)"],
+["Batwing","Batwing",45,1,2,"Hallows 2018 Item Pack"],
+["Elderwood Scythe","Elderwood_Scythe",42,1,2,"Hallows 2019 (Tier 40)"],
+["Swirly Axe","Swirly_Axe",42,1,2,"Xmas 2021 (Tier 20)"],
+["Hallowscythe","Hallowscythe",32,1,2,"Hallows 2020 (Tier 30)"],
+["Logchopper","Logchopper",18,1,2,"Xmas 2019 (Tier 30)"],
+["Icewing","Icewing",15,2,2,"Xmas 2018 Item Pack"]
+]},
+unique:{folder:"mm2uniques/",color:"var(--c-unique)",label:"Unique",items:[
+["Corrupt","Corrupt",485,4,3,"Data Loss compensation"],
+["slouse's Clown (Gun)","Slouses_Clown_Gun","1 of 1",11,11,"Gift From Nikilis"],
+["slouse's Clown (Knife)","Slouses_Clown_Knife","1 of 1",11,11,"Gift From Nikilis"],
+["Sharkseeker","SharkSeeker2","Promo",0,6,"Nerf x Roblox Promo"],
+["Dartbringer","Dartbringer","Promo",0,7,"Nerf x Roblox Promo"],
+["Gold Candy","Gold_Candy","1st Place",0,0,"Xmas 2017 Leaderboard"],
+["Gold Hallow","Gold_Hallow","1st Place",0,0,"Hallows 2018 Leaderboard"],
+["Gold Sugar","Gold_Sugar","1st Place",0,0,"Xmas 2018 Leaderboard"],
+["Gold Elderwood","Gold_Elderwood","1st Place",0,0,"Hallows 2019 Leaderboard"],
+["Gold Minty","Gold_Minty","1st Place",0,0,"Xmas 2019 Gifting LB"],
+["Gold Logchopper","Gold_Logchopper","1st Place",0,0,"Xmas 2019 Tokens LB"],
+["Gold Vamp's Edge","Gold_Vamps_Edge","1st Place",0,0,"Hallows 2020 Leaderboard"],
+["Gold Iceblaster","Gold_Iceblaster","1st Place",0,0,"Xmas 2020 Gifting LB"],
+["Gold Icebreaker","Gold_Icebreaker","1st Place",0,0,"Xmas 2020 Tokens LB"],
+["Gold Harvester","Gold_Harvester","1st Place",0,0,"Hallows 2021 Leaderboard"],
+["Gold Swirly (Gun)","Gold_Swirly_Gun","1st Place",0,0,"Xmas 2021 Gifting LB"],
+["Gold Swirly (Axe)","Gold_Swirly_Axe","1st Place",0,0,"Xmas 2021 Tokens LB"],
+["Gold Elderwood Blade","Gold_Elderwood_Blade","1st Place",0,0,"Hallows 2022 Leaderboard"],
+["Gold Icecrusher","Gold_Icecrusher","1st Place",0,0,"Xmas 2022 Gifting LB"],
+["Gold Icepiercer","Gold_Icepiercer","1st Place",0,0,"Xmas 2022 Tokens LB"],
+["Gold Traveler's","Gold_Travelers","1st Place",0,0,"Hallows 2023 Leaderboard"],
+["Gold Gingerscythe","Gold_Gingerscythe","1st Place",0,0,"Xmas 2023 Gifting LB"],
+["Gold Gingerscope","Gold_Gingerscope","1st Place",0,0,"Xmas 2023 Tokens LB"],
+["Gold Vampire's Axe","Gold_Vampires_Axe","1st Place",0,0,"Hallows 2024 Leaderboard"],
+["Gold Constellation","Gold_Constellation","1st Place",0,0,"Xmas 2024 Gifting LB"],
+["Gold Celestial","Gold_Celestial","1st Place",0,0,"Xmas 2024 Tokens LB"],
+["Gold Synthwave","Gold_Synthwave","1st Place",0,0,"Summer 2025 Leaderboard"],
+["Silver Candy","Silver_Candy","2nd Place",0,0,"Xmas 2017 Leaderboard"],
+["Silver Hallow","Silver_Hallow","2nd Place",0,0,"Hallows 2018 Leaderboard"],
+["Silver Sugar","Silver_Sugar","2nd Place",0,0,"Xmas 2018 Leaderboard"],
+["Silver Elderwood","Silver_Elderwood","2nd Place",0,0,"Hallows 2019 Leaderboard"],
+["Silver Minty","Silver_Minty","2nd Place",0,0,"Xmas 2019 Gifting LB"],
+["Silver Logchopper","Silver_Logchopper","2nd Place",0,0,"Xmas 2019 Tokens LB"],
+["Silver Vamp's Edge","Silver_Vamps_Edge","2nd Place",0,0,"Hallows 2020 Leaderboard"],
+["Silver Iceblaster","Silver_Iceblaster","2nd Place",0,0,"Xmas 2020 Gifting LB"],
+["Silver Icebreaker","Silver_Icebreaker","2nd Place",0,0,"Xmas 2020 Tokens LB"],
+["Silver Harvester","Silver_Harvester","2nd Place",0,0,"Hallows 2021 Leaderboard"],
+["Silver Swirly (Gun)","Silver_Swirly_Gun","2nd Place",0,0,"Xmas 2021 Gifting LB"],
+["Silver Swirly (Axe)","Silver_Swirly_Axe","2nd Place",0,0,"Xmas 2021 Tokens LB"],
+["Silver Elderwood Blade","Silver_Elderwood_Blade","2nd Place",0,0,"Hallows 2022 Leaderboard"],
+["Silver Icecrusher","Silver_Icecrusher","2nd Place",0,0,"Xmas 2022 Gifting LB"],
+["Silver Icepiercer","Silver_Icepiercer","2nd Place",0,0,"Xmas 2022 Tokens LB"],
+["Silver Traveler's","Silver_Travelers","2nd Place",0,0,"Hallows 2023 Leaderboard"],
+["Silver Gingerscythe","Silver_Gingerscythe","2nd Place",0,0,"Xmas 2023 Gifting LB"],
+["Silver Gingerscope","Silver_Gingerscope","2nd Place",0,0,"Xmas 2023 Tokens LB"],
+["Silver Vampire's Axe","Silver_Vampires_Axe","2nd Place",0,0,"Hallows 2024 Leaderboard"],
+["Silver Constellation","Silver_Constellation","2nd Place",0,0,"Xmas 2024 Gifting LB"],
+["Silver Celestial","Silver_Celestial","2nd Place",0,0,"Xmas 2024 Tokens LB"],
+["Silver Synthwave","Silver_Synthwave","2nd Place",0,0,"Summer 2025 Leaderboard"],
+["Bronze Candy","Bronze_Candy","3rd Place",0,0,"Xmas 2017 Leaderboard"],
+["Bronze Hallow","Bronze_Hallow","3rd Place",0,0,"Hallows 2018 Leaderboard"],
+["Bronze Sugar","Bronze_Sugar","3rd Place",0,0,"Xmas 2018 Leaderboard"],
+["Bronze Elderwood","Bronze_Elderwood","3rd Place",0,0,"Hallows 2019 Leaderboard"],
+["Bronze Minty","Bronze_Minty","3rd Place",0,0,"Xmas 2019 Gifting LB"],
+["Bronze Logchopper","Bronze_Logchopper","3rd Place",0,0,"Xmas 2019 Tokens LB"],
+["Bronze Vamp's Edge","Bronze_Vamps_Edge","3rd Place",0,0,"Hallows 2020 Leaderboard"],
+["Bronze Iceblaster","Bronze_Iceblaster","3rd Place",0,0,"Xmas 2020 Gifting LB"],
+["Bronze Icebreaker","Bronze_Icebreaker","3rd Place",0,0,"Xmas 2020 Tokens LB"],
+["Bronze Harvester","Bronze_Harvester","3rd Place",0,0,"Hallows 2021 Leaderboard"],
+["Bronze Swirly (Gun)","Bronze_Swirly_Gun","3rd Place",0,0,"Xmas 2021 Gifting LB"],
+["Bronze Swirly (Axe)","Bronze_Swirly_Axe","3rd Place",0,0,"Xmas 2021 Tokens LB"],
+["Bronze Elderwood Blade","Bronze_Elderwood_Blade","3rd Place",0,0,"Hallows 2022 Leaderboard"],
+["Bronze Icecrusher","Bronze_Icecrusher","3rd Place",0,0,"Xmas 2022 Gifting LB"],
+["Bronze Icepiercer","Bronze_Icepiercer","3rd Place",0,0,"Xmas 2022 Tokens LB"],
+["Bronze Traveler's","Bronze_Travelers","3rd Place",0,0,"Hallows 2023 Leaderboard"],
+["Bronze Gingerscythe","Bronze_Gingerscythe","3rd Place",0,0,"Xmas 2023 Gifting LB"],
+["Bronze Gingerscope","Bronze_Gingerscope","3rd Place",0,0,"Xmas 2023 Tokens LB"],
+["Bronze Vampire's Axe","Bronze_Vampires_Axe","3rd Place",0,0,"Hallows 2024 Leaderboard"],
+["Bronze Constellation","Bronze_Constellation","3rd Place",0,0,"Xmas 2024 Gifting LB"],
+["Bronze Celestial","Bronze_Celestial","3rd Place",0,0,"Xmas 2024 Tokens LB"],
+["Bronze Synthwave","Bronze_Synthwave","3rd Place",0,0,"Summer 2025 Leaderboard"],
+["Blue Candy","Blue_Candy","Top 100",0,0,"Xmas 2017 Leaderboard"],
+["Red Hallow","Red_Hallow","Top 100",0,0,"Hallows 2018 Leaderboard"],
+["Blue Sugar","Blue_Sugar","Top 100",0,0,"Xmas 2018 Leaderboard"],
+["Blue Elderwood","Blue_Elderwood","Top 100",0,0,"Hallows 2019 Leaderboard"],
+["Blue Minty","Blue_Minty","Top 100",0,0,"Xmas 2019 Gifting LB"],
+["Blue Logchopper","Blue_Logchopper","Top 100",0,0,"Xmas 2019 Tokens LB"],
+["Blue Vamp's Edge","Blue_Vamps_Edge","Top 100",0,0,"Hallows 2020 Leaderboard"],
+["Red Iceblaster","Red_Iceblaster","Top 100",0,0,"Xmas 2020 Gifting LB"],
+["Red Icebreaker","Red_Icebreaker","Top 100",0,0,"Xmas 2020 Tokens LB"],
+["Blue Harvester","Blue_Harvester","Top 100",0,0,"Hallows 2021 Leaderboard"],
+["Blue Swirly (Gun)","Blue_Swirly_Gun","Top 100",0,0,"Xmas 2021 Gifting LB"],
+["Blue Swirly (Axe)","Blue_Swirly_Axe","Top 100",0,0,"Xmas 2021 Tokens LB"],
+["Blue Elderwood Blade","Blue_Elderwood_Blade","Top 100",0,0,"Hallows 2022 Leaderboard"],
+["Red Icecrusher","Red_Icecrusher","Top 100",0,0,"Xmas 2022 Gifting LB"],
+["Red Icepiercer","Red_Icepiercer","Top 100",0,0,"Xmas 2022 Tokens LB"],
+["Red Traveler's","Red_Travelers","Top 100",0,0,"Hallows 2023 Leaderboard"],
+["Blue Gingerscythe","Blue_Gingerscythe","Top 100",0,0,"Xmas 2023 Gifting LB"],
+["Blue Gingerscope","Blue_Gingerscope","Top 100",0,0,"Xmas 2023 Tokens LB"],
+["Purple Vampire's Axe","Purple_Vampires_Axe","Top 100",0,0,"Hallows 2024 Leaderboard"],
+["Red Constellation","Red_Constellation","Top 100",0,0,"Xmas 2024 Gifting LB"],
+["Red Celestial","Red_Celestial","Top 100",0,0,"Xmas 2024 Tokens LB"],
+["Blue Synthwave","Blue_Synthwave","Top 100",0,0,"Summer 2025 Leaderboard"]
+]},
+godly:{folder:"mm2godlies/",color:"var(--c-godly)",label:"Godly",items:[
+["Traveler's Gun","Travelers_Gun",5000,5,5,"Hallows 2023 (Unboxed)"],
+["Evergun","Evergun",3500,6,4,"Xmas 2023 (Gifting)"],
+["Constellation","Constellation",2725,5,4,"Xmas 2024 (Unboxed)"],
+["Evergreen","Evergreen",2550,6,4,"Xmas 2023 (Unboxed)"],
+["Turkey","Turkey",2450,5,4,"Thanksgiving 2023 Pack"],
+["Alienbeam","Alienbeam",2000,5,4,"Hallows 2025 (Unboxed)"],
+["Vampire's Gun","Vampires_Gun",1700,5,4,"Hallows 2024 (Unboxed)"],
+["Darkshot","Darkshot",1525,6,4,"Hallows 2023 Item Pack"],
+["Darksword","Darksword",1500,6,4,"Hallows 2023 Item Pack"],
+["Raygun","Raygun",1300,6,3,"Hallows 2025 (Tier 25)"],
+["Blossom","Blossom",1265,6,4,"Valentine 2023 Item Pack"],
+["Sakura","Sakura",1255,6,4,"Valentine 2023 Item Pack"],
+["Sunrise","Sunrise",975,5,4,"Summer 2025 (Unboxed)"],
+["Bauble","Bauble",900,5,4,"Xmas 2024 (Gifting)"],
+["Snowcannon","Snowcannon",825,5,3,"Xmas 2025 (Tier 30)"],
+["Soul","Soul",515,5,3,"Hallows 2024 Item Pack"],
+["Sunset","Sunset",515,5,3,"Summer 2025 (Tier 25)"],
+["Spirit","Spirit",505,5,3,"Hallows 2024 Item Pack"],
+["Rainbow Gun","Rainbow_Gun",420,5,3,"Easter 2023 Item Pack"],
+["Flora","Flora",410,5,3,"Easter 2025 Item Pack"],
+["Rainbow","Rainbow_Knife",410,5,3,"Easter 2023 Item Pack"],
+["Bloom","Bloom",400,5,3,"Easter 2025 Item Pack"],
+["Heart Wand","Heart_Wand",330,4,3,"Valentine 2026 (Unboxed)"],
+["Ocean","Ocean",280,4,3,"Summer 2023 Item Pack"],
+["Waves","Waves",275,4,3,"Summer 2023 Item Pack"],
+["Xenoknife","Xenoknife",270,4,3,"Hallows 2025 Item Pack"],
+["Xenoshot","Xenoshot",270,4,3,"Hallows 2025 Item Pack"],
+["Flowerwood Gun","Flowerwood_Gun",260,4,3,"Easter 2024 Item Pack"],
+["Flowerwood","Flowerwood",255,4,3,"Easter 2024 Item Pack"],
+["Snow Dagger","Snow_Dagger",255,4,3,"Xmas 2025 (Unboxed)"],
+["Blizzard","Blizzard",250,4,3,"Xmas 2025 Item Pack"],
+["Snowstorm","Snowstorm",250,4,3,"Xmas 2025 Item Pack"],
+["Watergun","Watergun",250,3,3,"Summer 2024 (Unboxed)"],
+["Borealis","Borealis",155,3,3,"Xmas 2024 Item Pack"],
+["Treat","Treat",155,3,3,"Valentine 2026 Item Pack"],
+["Australis","Australis",150,3,3,"Xmas 2024 Item Pack"],
+["Sweet","Sweet",150,3,3,"Valentine 2026 Item Pack"],
+["Bat","Bat",120,2,2,"Hallows 2022 (Zombie)"],
+["Pearlshine","Pearlshine",100,2,3,"Summer 2024 Item Pack"],
+["Pearl","Pearl",95,2,3,"Summer 2024 Item Pack"],
+["Candy","Candy",80,1,2,"Xmas 2015 (Unboxed)"],
+["Heartblade","Heartblade",68,1,2,"Valentine 2021 Item Pack"],
+["Luger","Luger",45,1,2,"Gun Box #1"],
+["Red Luger","Red_Luger",42,1,2,"Xmas 2015 (Crafted)"],
+["Candleflame","Candleflame",38,1,2,"Hallows 2021 (Unboxed)"],
+["Darkbringer","Darkbringer",38,1,2,"Mystery Crate #2"],
+["Elderwood Blade","Elderwood_Blade",38,1,2,"Hallows 2022 (Unboxed)"],
+["Elderwood Revolver","Elderwood_Revolver",38,1,2,"Hallows 2019 (Unboxed)"],
+["Iceblaster","Iceblaster",38,1,2,"Xmas 2020 (Unboxed)"],
+["Makeshift","Makeshift",38,1,2,"Hallows 2022 (Survivor)"],
+["Phantom","Phantom",38,1,2,"Hallows 2022 Item Pack"],
+["Spectre","Spectre",38,1,2,"Hallows 2022 Item Pack"],
+["Sugar","Sugar",37,1,2,"Xmas 2015 (Unboxed)"],
+["Lightbringer","Lightbringer",35,1,2,"Mystery Crate #2"],
+["Ornament","Ornament",28,1,2,"Xmas 2025 (Gifting)"],
+["Green Luger","Green_Luger",25,1,2,"Xmas 2015 (Crafted)"],
+["Amerilaser","Amerilaser",23,1,2,"American Item Pack"],
+["Hallowgun","Hallowgun",23,1,2,"Hallows 2020 (Unboxed)"],
+["Laser","Laser",23,1,2,"Gun Box #3"],
+["Icebeam","Icebeam",20,1,2,"Xmas 2021 Item Pack"],
+["Nightblade","Nightblade",20,1,2,"Shadow Item Pack"],
+["Shark","Shark",20,1,2,"Gun Box #2"],
+["Swirly Gun","Swirly_Gun",20,1,2,"Xmas 2021 (Unboxed)"],
+["Blaster","Blaster",18,1,2,"Futuristic Item Pack"],
+["Iceflake","Iceflake",18,1,2,"Xmas 2021 Item Pack"],
+["Plasmabeam","Plasmabeam",18,1,2,"Plasmabeam Item Pack"],
+["Battleaxe II","BA2",17,1,2,"Hallows 2018 (Tier 100)"],
+["Ginger Luger","Ginger_Luger",17,1,2,"Xmas 2018 (Crafted)"],
+["Old Glory","Old_Glory",17,1,2,"American Item Pack"],
+["Pixel","Pixel",17,1,2,"8-Bit Item Pack"],
+["Plasmablade","Plasmablade",17,1,2,"Plasmablade Item Pack"],
+["Slasher","Slasher",17,1,2,"Knife Box #4"],
+["Cookiecane","Cookiecane",15,1,2,"Xmas 2022 (Unboxed)"],
+["Eternalcane","Eternalcane",15,1,2,"MM2 Shop Promo"],
+["Gemstone","Gemstone",15,1,2,"Mystery Box #1"],
+["Gingerblade","Gingerblade",15,1,2,"Xmas 2018 (Unboxed)"],
+["Gingermint","Gingermint",15,1,2,"Xmas 2022 (Gifting)"],
+["Jinglegun","Jinglegun",15,1,2,"Xmas 2020 (Gifting)"],
+["Lugercane","Lugercane",15,1,2,"Xmas 2019 (Gifting)"],
+["Minty","Minty",15,1,2,"Xmas 2019 (Unboxed)"],
+["Nebula","Nebula",15,1,2,"Nebula Item Pack"],
+["Swirly Blade","Swirly_Blade",15,1,2,"Xmas 2021 (Gifting)"],
+["Vampire's Edge","Vampires_Edge",15,1,2,"Hallows 2020 Item Pack"],
+["Virtual","Virtual",15,1,2,"Futuristic Item Pack"],
+["Deathshard","Deathshard",13,1,2,"Knife Box #1"],
+["Battleaxe","Battleaxe",12,1,2,"Hallows 2017 Item Pack"],
+["Bioblade","Bioblade",10,1,2,"Bioblade Item Pack"],
+["Chill","Chill",10,1,2,"Xmas 2015 (Crafted)"],
+["Clockwork","Clockwork",10,1,2,"Steampunk Item Pack"],
+["Eternal III","Eternal3",10,1,2,"MM2 Shop Promo"],
+["Eternal IV","Eternal4",10,1,2,"MM2 Shop Promo"],
+["Fang","Fang",10,1,2,"Knife Box #2"],
+["Frostsaber","Frostsaber",10,1,2,"Xmas 2017 (Bought)"],
+["Heat","Heat",10,1,2,"Rainbow Box"],
+["Spider","Spider",10,1,2,"Hallows 2015 (Bingo)"],
+["Tides","Tides",10,1,2,"Knife Box #5"],
+["Eternal","Eternal",8,1,2,"MM2 Shop Promo"],
+["Eternal II","Eternal2",8,1,2,"MM2 Shop Promo"],
+["Hallow's Blade","Hallows_Blade",8,1,2,"Hallows 2017 (Bought)"],
+["Hallow's Edge","Hallows_Edge",8,1,2,"Hallows 2016 (Unboxed)"],
+["Handsaw","Handsaw",8,1,2,"Xmas 2015 (Crafted)"],
+["Xmas","Xmas",8,1,2,"Xmas 2015 (Bought)"],
+["Boneblade","Boneblade",7,1,2,"Hallows 2018 (Unboxed)"],
+["Frostbite","Frostbite",7,1,2,"Xmas 2019 Item Pack"],
+["Ghostblade","Ghostblade",7,1,2,"Hallows 2019 Item Pack"],
+["Ice Dragon","Ice_Dragon",7,1,2,"Xmas 2016 (Bought)"],
+["Ice Shard","Ice_Shard",7,1,2,"Xmas 2017 Item Pack"],
+["Prismatic","Prismatic",7,1,2,"Prismatic Item Pack"],
+["Pumpking","Pumpking",7,1,2,"Hallows 2017 (Unboxed)"],
+["Saw","Saw",7,1,2,"Knife Box #3"],
+["Eggblade","Eggblade",5,1,2,"Easter 2021 Item Pack"],
+["Flames","Flames",5,1,2,"MM2 Classic Crafting"],
+["Snowflake","Snowflake",5,1,2,"Xmas 2017 (Bought)"],
+["Winter's Edge","Winters_Edge",5,1,2,"Xmas 2017 (Unboxed)"],
+["Peppermint","Peppermint",4,1,2,"Xmas 2020 Item Pack"],
+["Cookieblade","Cookieblade",3,1,2,"Xmas 2020 Item Pack"],
+["Blue Seer","Blue_Seer",3,1,1,"Season 1 Crafting"],
+["Purple Seer","Purple_Seer",3,1,1,"Season 1 Crafting"],
+["Red Seer","Red_Seer",3,1,1,"Season 1 Crafting"],
+["Seer","Seer",3,1,1,"Crafting"],
+["Orange Seer","Orange_Seer",2,1,1,"Season 1 Crafting"],
+["Yellow Seer","Yellow_Seer",2,1,1,"Season 1 Crafting"]
+]},
+vintage:{folder:"mm2vintages/",color:"var(--c-vintage)",label:"Vintage",items:[
+["Ghost","Ghost",10,1,2,"MM1 (1,200 Coins)"],
+["Blood","Blood",8,1,2,"MM1 (4,000 Coins)"],
+["Laser","Laser",8,1,2,"MM1 (1,200 Coins)"],
+["America","America",7,1,2,"MM1 July 4th (25 Cash)"],
+["Prince","Prince",6,1,2,"MM1 (2,000 Coins)"],
+["Shadow","Shadow",6,1,2,"MM1 (3,000 Coins)"],
+["Phaser","Phaser",5,1,2,"MM1 (2,000 Coins)"],
+["Cowboy","Cowboy",4,1,2,"MM1 (800 Coins)"],
+["Golden","Golden",4,1,2,"MM1 (3,500 Coins)"],
+["Splitter","Splitter",3,1,2,"MM1 (800 Coins)"]
+]},
+legendary:{folder:"mm2legendaries/",color:"var(--c-legendary)",label:"Legendary",items:[
+["Latte (Gun)","Latte_Gun",210,3,3,"Thanksgiving 2023 Pack"],
+["Latte (Knife)","Latte_Knife",210,3,3,"Thanksgiving 2023 Pack"],
+["Spectral (Knife)","Spectral_Knife",95,3,4,"Hallows 2021 (Tier 29)"],
+["Traveler (Gun)","Traveler_Gun",95,3,4,"Hallows 2023 (Tier 29)"],
+["Aurora (Gun)","Aurora_Gun",90,3,4,"Xmas 2021 (Tier 19)"],
+["Vampire (Gun)","Vampire_Gun",90,3,4,"Hallows 2022 (Tier 19)"],
+["Cotton Candy","Cotton_Candy",40,2,2,"Candy Tycoon Promo"],
+["JD","JD",35,2,2,"JD Giveaway"],
+["Beach","Beach",30,2,3,"Summer 2023 (Tier 12)"],
+["Arctic (Gun)","Arctic_Gun",10,2,4,"Xmas 2022 (Tier 19)"],
+["Cavern (Knife)","Cavern_Knife",7,2,3,"Xmas 2019 (Tier 29)"],
+["Broken","Broken",7,2,2,"Valentine's 2023 (Tier 5)"],
+["Icedriller","Icedriller",5,2,2,"Xmas 2020 (Tier 19)"],
+["Nightsky","Nightsky",5,2,2,"Xmas 2024 (Tier 19)"],
+["Ghost (Knife)","Ghost_Knife",5,1,3,"Hallows 2018 (Tier 50)"],
+["Ginger (Gun)","Ginger_Gun",5,1,3,"Xmas 2018 (Tier 50)"],
+["Bunnies","Bunnies",4,2,2,"Easter 2025 (Tier 6)"],
+["Red Scratch","Scratch",4,1,3,"Hallows 2016 (Unboxed)"],
+["Skulls","Skulls",4,1,3,"Hallows 2019 (Unboxed)"],
+["Aurora (Knife)","Aurora_Knife",3,2,2,"Xmas 2021 (Unboxed)"],
+["Spectral (Gun)","Spectral_Gun",3,2,2,"Hallows 2021 (Unboxed)"],
+["Traveler (Knife)","Traveler_Knife",3,2,2,"Hallows 2023 (Unboxed)"],
+["Vampire (Knife)","Vampire_Knife",3,2,2,"Hallows 2022 (Unboxed)"],
+["Witched","Witched",3,2,2,"Hallows 2019 (Tier 35)"],
+["Blue Elite","Blue_Elite",3,1,3,"Xmas 2017 (Buying Elite)"],
+["Green Elite","Green_Elite",3,1,3,"Xmas 2015 (Buying Elite)"],
+["Santa's Magic","Santas_Magic",3,1,3,"Xmas 2019 (Challenge)"],
+["Santa's Spirit","Santas_Spirit",3,1,3,"Xmas 2020 (Challenge)"],
+["Energized (Gun)","Energized_Gun",2,2,2,"Hallows 2025 (Tier 23)"],
+["Blue Scratch","Blue_Scratch",2,1,3,"Hallows 2017 (Unboxed)"],
+["Ghost (Gun)","Ghost_Gun",2,1,3,"Hallows 2018 (Unboxed)"],
+["Chromatic (Knife)","Chromatic_Knife",1,2,2,"Easter 2023 Bingo"],
+["Frostfade (Knife)","Frostfade_Knife",1,2,2,"Xmas 2023 (Tier 19)"],
+["Icecracker","Icecracker",1,2,2,"Xmas 2020 (Unboxed)"],
+["Red Fire","Red_Fire",1,1,3,"Xmas 2017 (Challenge)"],
+["Cavern (Gun)","Cavern_Gun",1,1,2,"Xmas 2019 (Unboxed)"],
+["Arctic (Knife)","Arctic_Knife","x4 T1 Legendaries",2,2,"Xmas 2022 (Unboxed)"],
+["Chromatic (Gun)","Chromatic_Gun","x4 T1 Legendaries",2,2,"Easter 2023 Bingo"],
+["Cursed (Knife)","Cursed_Knife","x4 T1 Legendaries",2,2,"Hallows 2024 (Tier 19)"],
+["Emerald","Emerald","x4 T1 Legendaries",2,2,"Crafting"],
+["Energized (Knife)","Energized_Knife","x4 T1 Legendaries",2,2,"Hallows 2025 (Unboxed)"],
+["Frozen (Gun)","Frozen_Gun","x4 T1 Legendaries",2,2,"Xmas 2025 (Tier 29)"],
+["Overseer (Gun)","Overseer_Gun","x4 T1 Legendaries",2,2,"Crafting"],
+["Predator (Knife)","Predator_Knife","x4 T1 Legendaries",2,2,"Crafting"],
+["Ripper (Knife)","Ripper_Knife","x4 T1 Legendaries",2,2,"Hallows 2020 (Tier 29)"],
+["Rupture","Rupture","x4 T1 Legendaries",1,3,"Hallows 2015 (Bingo)"],
+["Tree (Gun)","Tree_Gun","x4 T1 Legendaries",1,3,"Xmas 2015 (Unboxed)"],
+["Tree (Knife)","Tree_Knife","x4 T1 Legendaries",1,3,"Xmas 2015 (Unboxed)"],
+["Web","Web","x4 T1 Legendaries",1,3,"Hallows 2015 (Bingo)"],
+["Green Fire","Green_Fire","x4 T1 Legendaries",1,2,"Xmas 2017 (Unboxed)"],
+["Aquarium (Gun)","Aquarium_Gun","x3 T1 Legendaries",2,2,"Summer 2025 (Tier 23)"],
+["Cupid","Cupid","x3 T1 Legendaries",2,2,"Valentine 2026 (Unboxed)"],
+["Cursed (Gun)","Cursed_Gun","x3 T1 Legendaries",2,2,"Hallows 2024 (Unboxed)"],
+["Frostfade (Gun)","Frostfade_Gun","x3 T1 Legendaries",2,2,"Xmas 2023 (Unboxed)"],
+["Frozen (Knife)","Frozen_Knife","x3 T1 Legendaries",2,2,"Xmas 2025 (Unboxed)"],
+["Midnight","Midnight","x3 T1 Legendaries",2,2,"Crafting"],
+["Nightstar","Nightstar","x3 T1 Legendaries",2,2,"Xmas 2024 (Unboxed)"],
+["Palms (Gun)","Palms_Gun","x3 T1 Legendaries",2,2,"Summer 2024 (Tier 10)"],
+["Sparkle","Sparkle","x3 T1 Legendaries",2,2,"Crafting"],
+["Ripper (Gun)","Ripper_Gun","x2 T1 Legendaries",2,2,"Hallows 2020 (Unboxed)"],
+["Ginger (Knife)","Ginger_Knife","x2 T1 Legendaries",1,2,"Xmas 2018 (Unboxed)"],
+["Aquarium (Knife)","Aquarium","x2 T1 Legendaries",1,1,"Summer 2025 (Unboxed)"],
+["Palms (Knife)","Palms_Knife","x2 T1 Legendaries",1,1,"Summer 2024 (Unboxed)"],
+["Overseer (Knife)","Overseer_Knife","x4 T1 Rares",2,1,"Knife Box 2"],
+["Predator (Gun)","Predator_Gun","x4 T1 Rares",2,1,"Gun Box 2"],
+["Rune","Rune","x4 T1 Rares",2,1,"Mystery Box #1"],
+["Universe","Universe","x4 T1 Rares",2,1,"Gun Box 3"],
+["Viper","Viper","x4 T1 Rares",2,1,"Gun Box 1"],
+["Fade","Fade","x4 T1 Rares",1,1,"Knife Box 4"],
+["Fusion","Fusion","x4 T1 Rares",1,1,"Knife Box 5"],
+["Plasmite","Plasmite","x4 T1 Rares",1,1,"Knife Box 1"],
+["Shiny","Shiny","x4 T1 Rares",1,1,"Rainbow Box"],
+["Splash (Knife)","Splash_Knife","x4 T1 Rares",1,1,"Knife Box 3"],
+["Elite","Elite","x3 T1 Rares",1,1,"Elite Gamepass"],
+["Splash (Gun)","Splash_Gun","x3 T1 Rares",1,1,"Mystery Box #2"]
+]},
+pet:{folder:"mm2pets/",color:"var(--c-pet)",label:"Pet",items:[
+["Zombie Dog","Zombie_Dog",800,4,5,"Hallows 2019 (Tier 25)"],
+["Elf (2019)","Elf_2019",325,3,5,"Xmas 2019 (Tier 12)"],
+["Black Cat","Black_Cat",220,3,4,"Hallows 2019 (Tier 5)"],
+["Blue Pumpkin (2018)","Blue_Pumpkin",220,3,4,"Hallows 2018 (Tier 18)"],
+["Dogey","Dogey",130,3,4,"Classic Pet Box"],
+["Red Pumpkin (2018)","Red_Pumpkin",120,3,4,"Hallows 2018 (Tier 12)"],
+["Green Pumpkin (2018)","Green_Pumpkin",60,3,4,"Hallows 2018 (Tier 9)"],
+["Pumpkin (2017)","Pumpkin_2017",45,3,5,"Hallows 2017 (HW2017)"],
+["Mr. Reindeer","Mr_Reindeer",45,3,4,"Xmas 2020 (Tier 10)"],
+["Piggy","Piggy",30,2,3,"Classic Pet Box"],
+["Elf","Elf",12,2,4,"Xmas 2016 (Bought)"],
+["Red Pumpkin (2020)","Red_Pumpkin_2020",12,2,4,"Hallows 2020 (Tier 26)"],
+["Green Pumpkin (2020)","Green_Pumpkin_2020",10,2,4,"Hallows 2020 (Tier 18)"],
+["Red Pumpkin (2021)","Red_Pumpkin_2021",10,2,4,"Hallows 2021 (Tier 27)"],
+["Skully","Skully",10,2,4,"Hallows 2021 (Tier 21)"],
+["<3","Heart",10,1,3,"Valentine's 2016"],
+["Green Pumpkin (2021)","Green_Pumpkin_2021",8,2,4,"Hallows 2021 (Tier 17)"],
+["Fairy","Fairy",8,1,3,"In-Game Shop (Expired)"],
+["Nobledragon","Nobledragon",8,1,3,"Classic Pet Box"],
+["Seahorsey","Seahorsey",8,1,3,"Classic Pet Box"],
+["Mr. Snowman","Mr_Snowman",7,2,3,"Xmas 2020 (Tier 4)"],
+["Chilly","Chilly",7,1,3,"Classic Pet Box"],
+["Eyeball","Eyeball",7,1,3,"In-Game Shop (Expired)"],
+["Green Pumpkin (2019)","Green_Pumpkin_2019",7,1,3,"Hallows 2019 (Tier 20)"],
+["Jetstream","Jetstream",7,1,3,"In-Game Shop (Expired)"],
+["Overseer Eye","Overseer_Eye",7,1,3,"In-Game Shop (Expired)"],
+["Pengy","Pengy",7,1,3,"Classic Pet Box"],
+["Purple Pumpkin (2018)","Purple_Pumpkin",7,1,3,"Hallows 2018 (Tier 35)"],
+["Red Pumpkin (2019)","Red_Pumpkin_2019",7,1,3,"Hallows 2019 (Tier 28)"],
+["Reindeer","Reindeer",7,1,3,"Xmas 2016 (Bought)"],
+["Rudolph","Rudolph",7,1,3,"Xmas 2019 (Tier 21)"],
+["Tankie","Tankie",7,1,3,"Classic Pet Box"],
+["Vampire Bat","Vampire_Bat",7,1,3,"Hallows 2019 (Tier 31)"],
+["Blue Pumpkin (2020)","Blue_Pumpkin_2020",5,2,3,"Hallows 2020 (Tier 12)"],
+["Mechbug","Mechbug",5,1,3,"Classic Pet Box"],
+["UFO","UFO",4,1,3,"Classic Pet Box"],
+["Shadow Pumpkin","Shadow_Pumpkin_2021",3,2,3,"Hallows 2021 (Tier 11)"],
+["Blue Pumpkin (2019)","Blue_Pumpkin_2019",2,1,3,"Hallows 2019 (Tier 9)"],
+["Badger","Badger",1,1,2,"Classic Pet Box"],
+["Deathspeaker","Deathspeaker",1,1,2,"Classic Pet Box"],
+["Electro","Electro",1,1,2,"Futuristic Item Pack"],
+["Frostbird","Frostbird",1,1,2,"Xmas 2018 (Tier 100)"],
+["Ice Phoenix","Ice_Phoenix",1,1,2,"Xmas 2017 Item Pack"],
+["Phoenix","Phoenix",1,1,2,"8-Bit Item Pack"],
+["Sammy","Sammy",1,1,2,"American Item Pack"],
+["Skelly","Skelly",1,1,2,"Shadow Item Pack"],
+["Steambird","Steambird",1,1,2,"Steampunk Item Pack"],
+["Traveller","Traveller",1,1,2,"Hallows 2017 Item Pack"],
+["Snowbear","Snowbear","x4 T1 Legendaries",2,3,"Xmas 2021 (Tier 4)"],
+["Fire Bat","FBat","x4 T1 Legendaries",1,2,"Season 1 Pet Egg"],
+["Fire Bear","FBear","x4 T1 Legendaries",1,2,"Season 1 Pet Egg"],
+["Fire Bunny","FBunny","x4 T1 Legendaries",1,2,"Season 1 Pet Egg"],
+["Fire Cat","FCat","x4 T1 Legendaries",1,2,"Season 1 Pet Egg"],
+["Fire Dog","FDog","x4 T1 Legendaries",1,2,"Season 1 Pet Egg"],
+["Fire Fox","FFox","x4 T1 Legendaries",1,2,"Season 1 Pet Egg"],
+["Fire Pig","FPig","x4 T1 Legendaries",1,2,"Season 1 Pet Egg"],
+["Icey","Icey","x3 T1 Legendaries",1,2,"Xmas 2019 Item Pack"],
+["Carrot Bunny","Carrot_Bunny","x2 T1 Legendaries",2,2,"Easter 2023 (Tier 3)"],
+["Lil' Alien","Lil_Alien","x2 T1 Legendaries",2,2,"Hallows 2025 (Live Event)"],
+["Scarecrow","Scarecrow","x1 T1 Legendary",2,3,"Hallows 2020 (Tier 22)"],
+["Teddy","Teddy","x1 T1 Legendary",2,2,"Valentine's 2023 (Tier 3)"],
+["Pumpkin (2018)","Pumpkin_2018","x2 T1 Rares",2,2,"Hallows 2018 (Tier 1)"],
+["Bat","Bat","x3 T1 Uncommons",1,1,"Season 1 Pet Egg"],
+["Pumpkin (2019)","Pumpkin_2019","x2 T1 Uncommons",1,2,"Hallows 2019 (Tier 1)"],
+["Elitey","Elitey","x1 T1 Uncommon",1,1,"Elite Game Pass"],
+["Bear","Bear","x3 T1 Commons",1,1,"Season 1 Pet Egg"],
+["Santa Dog","Santa_Dog","x3 T1 Commons",1,1,"Xmas 2017 (Bought)"],
+["Fox","Fox","x2 T1 Commons",1,1,"Season 1 Pet Egg"],
+["Pig","Pig","x2 T1 Commons",1,1,"Season 1 Pet Egg"],
+["Pumpkin (2020)","Pumpkin_2020","x2 T1 Commons",1,1,"Hallows 2020 (Tier 1)"],
+["Cat","Cat","x1 T1 Common",1,1,"Season 1 Pet Egg"],
+["Dog","Dog","x1 T1 Common",1,1,"Season 1 Pet Egg"],
+["Pumpkin (2021)","Pumpkin_2021","x1 T1 Common",1,1,"Hallows 2021 (Tier 1)"],
+["Santa 2019","Santa","Untradable",0,4,"Xmas 2019 (Tier 17)"],
+["Ghosty","Ghosty","Untradable",0,2,"Hallows 2019 Item Pack"],
+["Snowman","Snowman","Untradable",0,1,"Xmas 2019 (Tier 1)"],
+["Bunny","Bunny","Untradable",0,1,"Season 1 Pet Egg"]
+]}
+};
+
+/* relative-value approximations (for sorting + calculator only) */
+const REL = {
+"x4 T1 Legendaries":0.8,"x3 T1 Legendaries":0.6,"x2 T1 Legendaries":0.4,"x1 T1 Legendary":0.2,
+"x4 T1 Rares":0.12,"x3 T1 Rares":0.09,"x2 T1 Rares":0.06,
+"x3 T1 Uncommons":0.04,"x2 T1 Uncommons":0.03,"x1 T1 Uncommon":0.015,
+"x3 T1 Commons":0.01,"x2 T1 Commons":0.007,"x1 T1 Common":0.004
+};
+
+/* flatten */
+let ITEMS = [];
+let id = 0;
+for(const key in DATA){
+  const cat = DATA[key];
+  for(const [n,f,v,d,r,o] of cat.items){
+    let num, disp, calc=true;
+    if(typeof v === "number"){ num=v; disp=v.toLocaleString(); }
+    else if(REL[v]!==undefined){ num=REL[v]; disp=v; }
+    else if(v==="Priceless"){ num=1e9; disp="PRICELESS"; calc=false; }
+    else { num=-1; disp=v; calc=false; } // awards / untradables
+    ITEMS.push({id:id++, name:n, img:IMG+cat.folder+f+".png", cat:key, catLabel:cat.label,
+                color:cat.color, num, disp, d, r, origin:o, calc});
+  }
+}
+
+const CATS = [
+  {k:"all",label:"All Items",color:"#ffffff"},
+  {k:"chroma",label:"Chromas",color:"#ff5ec4"},
+  {k:"ancient",label:"Ancients",color:"#ff7a2f"},
+  {k:"unique",label:"Uniques",color:"#f5f0ff"},
+  {k:"godly",label:"Godlies",color:"#e23b3b"},
+  {k:"vintage",label:"Vintages",color:"#3fd8c7"},
+  {k:"legendary",label:"Legendaries",color:"#ffb020"},
+  {k:"pet",label:"Pets",color:"#5fd964"}
+];
+
+/* ---------- state ---------- */
+let curCat = "all", curSort = "vd", query = "";
+
+/* ---------- chips ---------- */
+const chipsEl = document.getElementById("chips");
+CATS.forEach(c=>{
+  const count = c.k==="all" ? ITEMS.length : ITEMS.filter(i=>i.cat===c.k).length;
+  const b = document.createElement("button");
+  b.className = "chip"+(c.k===curCat?" on":"");
+  b.style.setProperty("--chip", c.color);
+  b.innerHTML = c.label+`<span class="ct">${count}</span>`;
+  b.onclick = ()=>{ curCat=c.k; [...chipsEl.children].forEach(x=>x.classList.remove("on")); b.classList.add("on"); render(); };
+  chipsEl.appendChild(b);
+});
+
+/* ---------- render ---------- */
+const grid = document.getElementById("grid");
+const countLine = document.getElementById("countLine");
+
+function filtered(){
+  let list = ITEMS.filter(i => (curCat==="all"||i.cat===curCat) &&
+    (query==="" || i.name.toLowerCase().includes(query) || i.origin.toLowerCase().includes(query)));
+  const s = curSort;
+  list.sort((a,b)=>{
+    if(s==="vd") return b.num-a.num || a.name.localeCompare(b.name);
+    if(s==="va") return a.num-b.num || a.name.localeCompare(b.name);
+    if(s==="dd") return b.d-a.d || b.num-a.num;
+    return a.name.localeCompare(b.name);
+  });
+  return list;
+}
+
+function cardHTML(i){
+  const chroma = i.cat==="chroma";
+  const badge = chroma ? `<span class="badge chroma-b">Chroma</span>` : `<span class="badge">${i.catLabel}</span>`;
+  const big = typeof i.num==="number" && i.num>=1 && i.disp!=="PRICELESS" && !isNaN(parseFloat(i.disp.replace(/,/g,"")));
+  const valClass = (i.disp.length>10 && !big) ? "val small" : "val";
+  const stats = i.d>0 ? `<div class="stats"><span>Demand <b>${i.d}</b>/10</span><span>Rarity <b>${i.r}</b>/10</span></div>` : `<div class="stats"><span>Award / special item</span></div>`;
+  return `<div class="card ${chroma?"chroma":""}" style="--tier:${i.color}">
+    <div class="imgbox"><img loading="lazy" src="${i.img}" alt="${i.name}" onerror="this.outerHTML='<div class=fallback>${i.name[0]}</div>'"></div>
+    ${badge}
+    <div class="iname">${i.name}</div>
+    <div class="${valClass}"><span class="lbl">Value</span>${i.disp}</div>
+    ${stats}
+    <div class="origin">${i.origin}</div>
+    <div class="addbtn">
+      <button class="a1" onclick="addTo(0,${i.id})">+ Your side</button>
+      <button class="a2" onclick="addTo(1,${i.id})">+ Their side</button>
+    </div>
+  </div>`;
+}
+
+function render(){
+  const list = filtered();
+  countLine.textContent = `Showing ${list.length} of ${ITEMS.length} items · values are trading points (not seers) · source: Supreme Values`;
+  if(!list.length){
+    grid.innerHTML = `<div class="empty"><span>NO ITEMS FOUND</span>Try a different search or category.</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(cardHTML).join("");
+}
+
+document.getElementById("q").addEventListener("input", e=>{ query=e.target.value.trim().toLowerCase(); render(); });
+document.getElementById("sortSel").addEventListener("change", e=>{ curSort=e.target.value; render(); });
+
+/* ---------- calculator ---------- */
+const sides = [[],[]];
+window.addTo = (side, itemId)=>{
+  const it = ITEMS.find(i=>i.id===itemId);
+  if(!it || !it.calc) return;
+  const existing = sides[side].find(e=>e.it.id===itemId);
+  if(existing){ existing.qty++; renderCalc(); return; }
+  if(sides[side].length>=4){
+    const sl = document.getElementById("slots"+side);
+    sl.classList.remove("full-flash"); void sl.offsetWidth; sl.classList.add("full-flash");
+    return;
+  }
+  sides[side].push({it, qty:1});
+  renderCalc();
+};
+function removeAt(side, idx){
+  const e = sides[side][idx];
+  if(!e) return;
+  e.qty--;
+  if(e.qty<=0) sides[side].splice(idx,1);
+  renderCalc();
+}
+
+function sideTotal(s){ return sides[s].reduce((a,e)=>a+e.it.num*e.qty,0); }
+function renderCalc(){
+  [0,1].forEach(s=>{
+    const box = document.getElementById("slots"+s);
+    let html = "";
+    for(let k=0;k<4;k++){
+      const e = sides[s][k];
+      if(e){
+        const it = e.it;
+        html += `<div class="slot filled" onclick="RM(${s},${k})" title="Remove one ${it.name}">
+          ${e.qty>1?`<span class="qty">x${e.qty}</span>`:""}
+          <span class="rmx">✕</span>
+          <img src="${it.img}" alt="" onerror="this.style.display='none'">
+          <span class="sn">${it.name}</span>
+          <span class="sv">${it.disp}</span>
+        </div>`;
+      } else html += `<div class="slot"></div>`;
+    }
+    box.innerHTML = html;
+    document.getElementById("tot"+s).textContent = fmt(sideTotal(s));
+  });
+  if(typeof updateCalcCount==="function") updateCalcCount();
+  const a = sideTotal(0), b = sideTotal(1);
+  const v = document.getElementById("verdict");
+  if(a===0 && b===0){ v.className="verdict fair"; v.innerHTML=`ADD ITEMS TO COMPARE<small>Fair = totals within 10% of each other</small>`; return; }
+  const diff = b-a, tol = Math.max(a,b)*0.10;
+  if(Math.abs(diff)<=tol){ v.className="verdict fair"; v.innerHTML=`FAIR TRADE ⚖️<small>Difference: ${fmt(Math.abs(diff))} points</small>`; }
+  else if(diff>0){ v.className="verdict win"; v.innerHTML=`YOU WIN 🟢 +${fmt(diff)}<small>Their side is worth more — accept it!</small>`; }
+  else { v.className="verdict lose"; v.innerHTML=`YOU LOSE 🔴 −${fmt(-diff)}<small>Your side is worth more — counter or decline.</small>`; }
+}
+window.RM = removeAt;
+function fmt(n){ return n>=1 ? Math.round(n).toLocaleString() : (n===0 ? "0" : n.toFixed(2)); }
+
+/* ---------- tab switching ---------- */
+const mList = document.getElementById("mList"), mCalc = document.getElementById("mCalc");
+const listview = document.getElementById("listview");
+const browser = document.getElementById("browser");
+const calcSlot = document.getElementById("calcBrowserSlot");
+
+mList.onclick = ()=>{
+  document.body.classList.remove("calcview");
+  listview.appendChild(browser);
+  listview.style.display = "";
+  document.getElementById("calc").style.display = "none";
+  mList.classList.add("on"); mCalc.classList.remove("on");
+  window.scrollTo({top:0});
+};
+mCalc.onclick = ()=>{
+  document.body.classList.add("calcview");
+  calcSlot.appendChild(browser);
+  listview.style.display = "none";
+  document.getElementById("calc").style.display = "block";
+  mCalc.classList.add("on"); mList.classList.remove("on");
+  window.scrollTo({top:0});
+};
+document.getElementById("calc").style.display = "none";
+function updateCalcCount(){
+  const n = sides[0].concat(sides[1]).reduce((a,e)=>a+e.qty,0);
+  document.getElementById("calcCount").textContent = n ? `(${n})` : "";
+}
+
+render();
+renderCalc();
+</script>
+</body>
+</html>
